@@ -20,7 +20,7 @@ func main() {
 	cfg := config.Load()
 
 	// Initialize database
-	db, err := config.ConnectDB(cfg)
+	db, err := config.InitDB(cfg)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
@@ -56,8 +56,9 @@ func main() {
 	bookService := services.NewBookService(bookRepo, categoryRepo)
 	categoryService := services.NewCategoryService(categoryRepo)
 	cartService := services.NewCartService(cartRepo, bookRepo)
-	orderService := services.NewOrderService(orderRepo, cartRepo, bookRepo, auditRepo)
+	orderService := services.NewOrderService(orderRepo, cartRepo, addressRepo, bookRepo, auditRepo)
 	auditService := services.NewAuditLogService(auditRepo)
+	addressService := services.NewAddressService(addressRepo)
 
 	// Initialize handlers
 	authHandler := handlers.NewAuthHandler(authService)
@@ -65,16 +66,17 @@ func main() {
 	categoryHandler := handlers.NewCategoryHandler(categoryService)
 	cartHandler := handlers.NewCartHandler(cartService)
 	orderHandler := handlers.NewOrderHandler(orderService)
-	adminHandler := handlers.NewAdminHandler(orderService, auditService, bookService)
+	adminHandler := handlers.NewAdminHandler(orderService, auditService)
+	addressHandler := handlers.NewAddressHandler(addressService)
 
 	// Setup Gin
 	gin.SetMode(cfg.Server.GinMode)
 	r := gin.Default()
 
 	// Middleware
-	r.Use(middleware.CORSMiddleware(cfg.CORS.AllowedOrigins))
-	r.Use(middleware.LoggerMiddleware())
-	r.Use(middleware.ErrorHandlerMiddleware())
+	r.Use(middleware.CORS(cfg.CORS.AllowedOrigins))
+	r.Use(middleware.RequestLogger())
+	r.Use(middleware.ErrorHandler())
 
 	// API routes
 	api := r.Group("/api")
@@ -115,6 +117,17 @@ func main() {
 				orders.POST("", orderHandler.CreateOrder)
 				orders.GET("/:id", orderHandler.GetOrder)
 				orders.POST("/:id/pay", orderHandler.PayOrder)
+			}
+
+			// Address routes
+			addresses := protected.Group("/addresses")
+			{
+				addresses.GET("", addressHandler.GetAddresses)
+				addresses.GET("/:id", addressHandler.GetAddress)
+				addresses.POST("", addressHandler.CreateAddress)
+				addresses.PUT("/:id", addressHandler.UpdateAddress)
+				addresses.DELETE("/:id", addressHandler.DeleteAddress)
+				addresses.PUT("/:id/default", addressHandler.SetDefault)
 			}
 
 			// Admin routes

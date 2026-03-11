@@ -92,14 +92,16 @@ func (s *OrderService) CreateOrder(userID, addressID uint, remark string, curren
 		return nil, err
 	}
 
-	s.auditRepo.Create(&models.AuditLog{
-		UserID:    currentUser.ID,
-		Username:  currentUser.Username,
-		Action:    models.AuditActionCreate,
-		Resource:  "order",
-		ResourceID: order.ID,
-		Details:   "Created order " + order.OrderNo,
-	})
+	if currentUser != nil {
+		s.auditRepo.Create(&models.AuditLog{
+			UserID:     currentUser.ID,
+			Username:   currentUser.Username,
+			Action:     models.AuditActionCreate,
+			Resource:   "order",
+			ResourceID: order.ID,
+			Details:    "Created order " + order.OrderNo,
+		})
+	}
 
 	return order, nil
 }
@@ -148,14 +150,16 @@ func (s *OrderService) PayOrder(id uint, paymentMethod string, userID uint, curr
 		return nil, err
 	}
 
-	s.auditRepo.Create(&models.AuditLog{
-		UserID:     currentUser.ID,
-		Username:   currentUser.Username,
-		Action:     models.AuditActionUpdate,
-		Resource:   "order",
-		ResourceID: order.ID,
-		Details:    "Paid order " + order.OrderNo,
-	})
+	if currentUser != nil {
+		s.auditRepo.Create(&models.AuditLog{
+			UserID:     currentUser.ID,
+			Username:   currentUser.Username,
+			Action:     models.AuditActionUpdate,
+			Resource:   "order",
+			ResourceID: order.ID,
+			Details:    "Paid order " + order.OrderNo,
+		})
+	}
 
 	return order, nil
 }
@@ -225,4 +229,24 @@ func (s *OrderService) CancelOrder(id uint, userID uint, currentUser *models.Use
 	})
 
 	return order, nil
+}
+
+// Compatibility methods for handlers using shorter method names.
+func (s *OrderService) GetByUserID(userID uint, page, pageSize int) ([]models.Order, int64, error) {
+	return s.GetUserOrders(userID, page, pageSize)
+}
+
+func (s *OrderService) GetByID(id uint) (*models.Order, error) {
+	return s.orderRepo.GetByID(id)
+}
+
+func (s *OrderService) Create(userID, addressID uint) (*models.Order, error) {
+	currentUser := &models.User{ID: userID}
+	return s.CreateOrder(userID, addressID, "", currentUser)
+}
+
+func (s *OrderService) Pay(id uint, userID uint) error {
+	currentUser := &models.User{ID: userID}
+	_, err := s.PayOrder(id, "", userID, currentUser)
+	return err
 }

@@ -44,7 +44,7 @@ func (Order) TableName() string {
 }
 
 type OrderItem struct {
-	ID          uint      `gorm:"primaryKey" json:"id"`
+	ID          uint      `gorm:"primaryKey;autoIncrement" json:"id"`
 	OrderID     uint      `gorm:"not null" json:"order_id"`
 	BookID      uint      `gorm:"not null" json:"book_id"`
 	BookTitle   string    `json:"book_title"`

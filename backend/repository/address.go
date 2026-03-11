@@ -43,6 +43,12 @@ func (r *AddressRepository) Delete(id uint) error {
 	return r.db.Delete(&models.Address{}, id).Error
 }
 
+func (r *AddressRepository) UnsetDefault(userID uint) error {
+	return r.db.Model(&models.Address{}).
+		Where("user_id = ?", userID).
+		Update("is_default", false).Error
+}
+
 func (r *AddressRepository) SetDefault(userID, addressID uint) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Model(&models.Address{}).

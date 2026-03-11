@@ -12,6 +12,13 @@ type Response struct {
 	Data    interface{} `json:"data,omitempty"`
 }
 
+type ResponseWithPagination struct {
+	Code       int         `json:"code"`
+	Message    string      `json:"message"`
+	Data       interface{} `json:"data,omitempty"`
+	Pagination Pagination  `json:"pagination"`
+}
+
 func Success(c *gin.Context, data interface{}) {
 	c.JSON(http.StatusOK, Response{
 		Code:    0,
@@ -67,5 +74,34 @@ func InternalError(c *gin.Context, message string) {
 	c.JSON(http.StatusInternalServerError, Response{
 		Code:    http.StatusInternalServerError,
 		Message: message,
+	})
+}
+
+func ErrorResponse(c *gin.Context, code int, message string, err error) {
+	data := gin.H{"message": message}
+	if err != nil {
+		data["error"] = err.Error()
+	}
+	c.JSON(code, Response{
+		Code:    code,
+		Message: message,
+		Data:    data,
+	})
+}
+
+func SuccessResponse(c *gin.Context, code int, message string, data interface{}) {
+	c.JSON(code, Response{
+		Code:    code,
+		Message: message,
+		Data:    data,
+	})
+}
+
+func SendPaginatedResponse(c *gin.Context, code int, message string, data interface{}, page, pageSize int, total int64) {
+	c.JSON(code, ResponseWithPagination{
+		Code:       code,
+		Message:    message,
+		Data:       data,
+		Pagination: BuildPagination(page, pageSize, total),
 	})
 }

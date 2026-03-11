@@ -46,3 +46,25 @@ func (s *CategoryService) UpdateCategory(category *models.Category) error {
 func (s *CategoryService) DeleteCategory(id uint) error {
 	return s.categoryRepo.Delete(id)
 }
+
+// Compatibility methods for handlers using shorter method names.
+func (s *CategoryService) GetAll() ([]models.Category, error) {
+	return s.ListCategories()
+}
+
+func (s *CategoryService) GetByID(id uint) (*models.Category, error) {
+	return s.GetCategoryByID(id)
+}
+
+func (s *CategoryService) Create(category *models.Category) error {
+	return s.CreateCategory(category)
+}
+
+func (s *CategoryService) Update(id uint, category *models.Category) error {
+	category.ID = id
+	return s.UpdateCategory(category)
+}
+
+func (s *CategoryService) Delete(id uint) error {
+	return s.DeleteCategory(id)
+}

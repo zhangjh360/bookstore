@@ -58,6 +58,24 @@ func (s *BookService) DeleteBook(id uint) error {
 	return s.bookRepo.Delete(id)
 }
 
+// Compatibility methods for handlers using shorter method names.
+func (s *BookService) GetByID(id uint) (*models.Book, error) {
+	return s.GetBookByID(id)
+}
+
+func (s *BookService) Create(book *models.Book, categoryIDs []uint) error {
+	return s.CreateBook(book, categoryIDs)
+}
+
+func (s *BookService) Update(id uint, book *models.Book, categoryIDs []uint) error {
+	book.ID = id
+	return s.UpdateBook(book, categoryIDs)
+}
+
+func (s *BookService) Delete(id uint) error {
+	return s.DeleteBook(id)
+}
+
 func (s *BookService) UpdateStock(id uint, quantity int) error {
 	book, err := s.bookRepo.GetByID(id)
 	if err != nil {

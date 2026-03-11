@@ -17,27 +17,27 @@ func AuthMiddleware(jwtSecret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
-			c.Set(UserKey, nil)
-			c.Next()
+			c.AbortWithStatusJSON(401, gin.H{"error": "authorization header required"})
 			return
 		}
 
 		parts := strings.SplitN(authHeader, " ", 2)
 		if len(parts) != 2 || parts[0] != "Bearer" {
-			c.Set(UserKey, nil)
-			c.Next()
+			c.AbortWithStatusJSON(401, gin.H{"error": "invalid authorization header"})
 			return
 		}
 
 		user, err := utils.ExtractUserFromToken(parts[1], jwtSecret)
 		if err != nil {
-			c.Set(UserKey, nil)
-			c.Next()
+			c.AbortWithStatusJSON(401, gin.H{"error": "invalid or expired token"})
 			return
 		}
 
 		c.Set(UserKey, user)
 		c.Set(TokenKey, parts[1])
+		c.Set("userID", user.ID)
+		c.Set("username", user.Username)
+		c.Set("userRole", string(user.Role))
 		c.Next()
 	}
 }

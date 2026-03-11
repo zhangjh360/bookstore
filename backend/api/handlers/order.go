@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"bookstore/api/dto"
-	"bookstore/models"
 	"bookstore/services"
 	"bookstore/utils"
 	"net/http"
@@ -39,8 +38,8 @@ func (h *OrderHandler) GetMyOrders(c *gin.Context) {
 
 	responses := make([]dto.OrderResponse, len(orders))
 	for i, order := range orders {
-		items := make([]dto.OrderItemResponse, len(order.Items))
-		for j, item := range order.Items {
+		items := make([]dto.OrderItemResponse, len(order.OrderItems))
+		for j, item := range order.OrderItems {
 			items[j] = dto.OrderItemResponse{
 				ID:        item.ID,
 				BookID:    item.BookID,
@@ -59,7 +58,7 @@ func (h *OrderHandler) GetMyOrders(c *gin.Context) {
 		}
 	}
 
-	utils.PaginatedResponse(c, http.StatusOK, "Orders retrieved successfully", responses, page, pageSize, total)
+	utils.SendPaginatedResponse(c, http.StatusOK, "Orders retrieved successfully", responses, page, pageSize, total)
 }
 
 func (h *OrderHandler) GetOrder(c *gin.Context) {
@@ -81,8 +80,8 @@ func (h *OrderHandler) GetOrder(c *gin.Context) {
 		return
 	}
 
-	items := make([]dto.OrderItemResponse, len(order.Items))
-	for i, item := range order.Items {
+	items := make([]dto.OrderItemResponse, len(order.OrderItems))
+	for i, item := range order.OrderItems {
 		items[i] = dto.OrderItemResponse{
 			ID:        item.ID,
 			BookID:    item.BookID,
@@ -117,8 +116,8 @@ func (h *OrderHandler) CreateOrder(c *gin.Context) {
 		return
 	}
 
-	items := make([]dto.OrderItemResponse, len(order.Items))
-	for i, item := range order.Items {
+	items := make([]dto.OrderItemResponse, len(order.OrderItems))
+	for i, item := range order.OrderItems {
 		items[i] = dto.OrderItemResponse{
 			ID:        item.ID,
 			BookID:    item.BookID,

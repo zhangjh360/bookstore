@@ -20,8 +20,12 @@ func (r *OrderRepository) Create(order *models.Order) error {
 			return err
 		}
 
-		for _, item := range order.OrderItems {
-			if err := tx.Create(&item).Error; err != nil {
+		for i := range order.OrderItems {
+			// Ensure ID is zero to let database auto-generate
+			order.OrderItems[i].ID = 0
+			// Set OrderID explicitly
+			order.OrderItems[i].OrderID = order.ID
+			if err := tx.Create(&order.OrderItems[i]).Error; err != nil {
 				return err
 			}
 		}

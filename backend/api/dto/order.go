@@ -5,6 +5,11 @@ type CreateOrderRequest struct {
 	Remark    string `json:"remark"`
 }
 
+type OrderCreateRequest struct {
+	AddressID uint   `json:"address_id" binding:"required"`
+	Remark    string `json:"remark"`
+}
+
 type OrderResponse struct {
 	ID            uint             `json:"id"`
 	OrderNo       string           `json:"order_no"`
@@ -18,6 +23,7 @@ type OrderResponse struct {
 	Address       string           `json:"address"`
 	Remark        string           `json:"remark"`
 	OrderItems    []OrderItemResponse `json:"order_items"`
+	Items         []OrderItemResponse `json:"items,omitempty"`
 	CreatedAt     string           `json:"created_at"`
 }
 

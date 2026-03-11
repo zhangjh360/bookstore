@@ -18,10 +18,12 @@ type Book struct {
 	Stock       int            `gorm:"not null;default:0" json:"stock"`
 	Description string         `gorm:"type:text" json:"description"`
 	Cover       string         `json:"cover"`
+	CategoryID  *uint          `gorm:"index" json:"category_id,omitempty"`
 	CreatedAt   time.Time      `json:"created_at"`
 	UpdatedAt   time.Time      `json:"updated_at"`
 	DeletedAt   gorm.DeletedAt `gorm:"index" json:"-"`
 
+	Category   *Category  `gorm:"foreignKey:CategoryID" json:"category,omitempty"`
 	Categories []Category `gorm:"many2many:book_categories;" json:"categories,omitempty"`
 }
 

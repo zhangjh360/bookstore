@@ -26,6 +26,7 @@ type DatabaseConfig struct {
 	User     string
 	Password string
 	DBName   string
+	DBPath   string
 }
 
 type JWTConfig struct {
@@ -55,6 +56,7 @@ func Load() *Config {
 			User:     getEnv("DB_USER", "postgres"),
 			Password: getEnv("DB_PASSWORD", "postgres"),
 			DBName:   getEnv("DB_NAME", "bookstore"),
+			DBPath:   getEnv("DB_PATH", "./bookstore.db"),
 		},
 		JWT: JWTConfig{
 			Secret:          getEnv("JWT_SECRET", "your-secret-key"),

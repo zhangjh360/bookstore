@@ -56,7 +56,7 @@ func (h *BookHandler) ListBooks(c *gin.Context) {
 		}
 	}
 
-	utils.PaginatedResponse(c, http.StatusOK, "Books retrieved successfully", bookResponses, query.Page, query.PageSize, total)
+	utils.SendPaginatedResponse(c, http.StatusOK, "Books retrieved successfully", bookResponses, query.Page, query.PageSize, total)
 }
 
 func (h *BookHandler) GetBook(c *gin.Context) {

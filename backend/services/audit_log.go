@@ -14,7 +14,7 @@ func NewAuditLogService(auditRepo *repository.AuditLogRepository) *AuditLogServi
 }
 
 func (s *AuditLogService) GetAll(page, pageSize int) ([]models.AuditLog, int64, error) {
-	return s.auditRepo.GetAll(page, pageSize)
+	return s.auditRepo.List(page, pageSize, "", 0)
 }
 
 func (s *AuditLogService) Create(log *models.AuditLog) error {
